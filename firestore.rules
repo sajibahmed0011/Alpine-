@@ -1,0 +1,167 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidWallpaper(data) {
+      return data.uploaderId is string && data.uploaderId.size() >= 1 && data.uploaderId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 80 &&
+             data.category in ['Abstract', 'Nature', 'Architecture', 'Minimal', 'Cosmos', 'Amoled Dark'] &&
+             data.imageUrl is string && data.imageUrl.size() <= 1000 &&
+             (!('drawableKey' in data) || (data.drawableKey is string && data.drawableKey.size() <= 80)) &&
+             data.paletteHex is string && data.paletteHex.size() >= 4 && data.paletteHex.size() <= 16 &&
+             data.resolution is string && data.resolution.size() >= 3 && data.resolution.size() <= 32 &&
+             data.aspectRatio is number && data.aspectRatio > 0.1 && data.aspectRatio < 5.0 &&
+             data.visibility in ['public', 'private'] &&
+             data.trending is bool &&
+             data.downloadsCount is int && data.downloadsCount >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFavorite(data) {
+      return data.wallpaperId is string && data.wallpaperId.size() >= 1 && data.wallpaperId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.imageUrl is string && data.imageUrl.size() <= 1000 &&
+             (!('drawableKey' in data) || (data.drawableKey is string && data.drawableKey.size() <= 80)) &&
+             data.paletteHex is string && data.paletteHex.size() >= 4 && data.paletteHex.size() <= 16 &&
+             data.resolution is string && data.resolution.size() >= 3 && data.resolution.size() <= 32 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.themeMode in ['SYSTEM', 'DARK', 'LIGHT'] &&
+             data.autoRotateEnabled is bool &&
+             data.autoRotateHours is int && data.autoRotateHours >= 1 && data.autoRotateHours <= 168 &&
+             data.trendingAlertsEnabled is bool &&
+             data.featuredWallpaperId is string && data.featuredWallpaperId.size() >= 1 && data.featuredWallpaperId.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /wallpapers/{wallpaperId} {
+      allow get: if isSignedIn() &&
+                    isValidId(wallpaperId) &&
+                    (existing().visibility == 'public' || existing().uploaderId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'public' || existing().uploaderId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(wallpaperId) &&
+                       incoming().uploaderId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'uploaderId', 'title', 'artist', 'category', 'imageUrl',
+                         'paletteHex', 'resolution', 'aspectRatio', 'visibility',
+                         'trending', 'downloadsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'uploaderId', 'title', 'artist', 'category', 'imageUrl',
+                         'drawableKey', 'paletteHex', 'resolution', 'aspectRatio',
+                         'visibility', 'trending', 'downloadsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidWallpaper(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(wallpaperId) &&
+                       existing().uploaderId == request.auth.uid &&
+                       incoming().uploaderId == existing().uploaderId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidWallpaper(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'artist', 'category', 'imageUrl', 'drawableKey',
+                         'paletteHex', 'resolution', 'aspectRatio', 'visibility',
+                         'trending', 'downloadsCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(wallpaperId) &&
+                       existing().uploaderId == request.auth.uid;
+    }
+
+    match /users/{userId}/favorites/{favoriteId} {
+      allow get: if isOwner(userId) && isValidId(favoriteId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(favoriteId) &&
+                       incoming().wallpaperId == favoriteId &&
+                       incoming().keys().hasAll([
+                         'wallpaperId', 'title', 'artist', 'category', 'imageUrl',
+                         'paletteHex', 'resolution', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'wallpaperId', 'title', 'artist', 'category', 'imageUrl',
+                         'drawableKey', 'paletteHex', 'resolution', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidFavorite(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(favoriteId) &&
+                       incoming().wallpaperId == existing().wallpaperId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidFavorite(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'artist', 'category', 'imageUrl', 'drawableKey',
+                         'paletteHex', 'resolution', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(favoriteId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll([
+                         'themeMode', 'autoRotateEnabled', 'autoRotateHours',
+                         'trendingAlertsEnabled', 'featuredWallpaperId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'themeMode', 'autoRotateEnabled', 'autoRotateHours',
+                         'trendingAlertsEnabled', 'featuredWallpaperId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserPreferences(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserPreferences(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'themeMode', 'autoRotateEnabled', 'autoRotateHours',
+                         'trendingAlertsEnabled', 'featuredWallpaperId', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+  }
+}

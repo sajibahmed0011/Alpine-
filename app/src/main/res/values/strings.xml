@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Alpine</string>
+    <string name="widget_spotlight_desc">Spotlight card displaying a featured wallpaper with one-tap cycling.</string>
+    <string name="widget_strip_desc">Three-panel gallery strip showcasing curated and favorite wallpapers.</string>
+    <string name="widget_frame_desc">Edge-to-edge minimal art frame for personalized home screen updates.</string>
+    <string name="sign_in_headline">Curated Art for Every Screen</string>
+    <string name="sign_in_subtitle">Sign in with Google to sync your favorite wallpapers, cloud drops, and home screen widgets across devices.</string>
+    <string name="sign_in_button">Sign in with Google</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_widgets">Widgets</string>
+    <string name="nav_studio">Settings</string>
+</resources>

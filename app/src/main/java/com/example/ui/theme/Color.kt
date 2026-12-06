@@ -1,0 +1,41 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Dark Gallery Obsidian Palette
+val DarkBackground = Color(0xFF0B0C10)
+val DarkSurface = Color(0xFF13161D)
+val DarkSurfaceVariant = Color(0xFF1C212C)
+val DarkSurfaceContainerHigh = Color(0xFF242A37)
+val DarkPrimary = Color(0xFFE8A86B)
+val DarkOnPrimary = Color(0xFF211304)
+val DarkPrimaryContainer = Color(0xFF3E2914)
+val DarkOnPrimaryContainer = Color(0xFFFFDCB8)
+val DarkSecondary = Color(0xFF67D4B6)
+val DarkOnSecondary = Color(0xFF06261E)
+val DarkSecondaryContainer = Color(0xFF163D33)
+val DarkOnSecondaryContainer = Color(0xFFB5F5E1)
+val DarkTertiary = Color(0xFFA7B2FF)
+val DarkOnSurface = Color(0xFFF3F1ED)
+val DarkOnSurfaceVariant = Color(0xFFA3A9B6)
+val DarkOutline = Color(0xFF303746)
+val DarkError = Color(0xFFFF6B6B)
+
+// Light Editorial Ivory Palette
+val LightBackground = Color(0xFFF8F6F2)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFEFECE6)
+val LightSurfaceContainerHigh = Color(0xFFE6E1D9)
+val LightPrimary = Color(0xFFB85D19)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFFFDFC8)
+val LightOnPrimaryContainer = Color(0xFF3D1A00)
+val LightSecondary = Color(0xFF1B7B62)
+val LightOnSecondary = Color(0xFFFFFFFF)
+val LightSecondaryContainer = Color(0xFFCCF4E6)
+val LightOnSecondaryContainer = Color(0xFF052E22)
+val LightTertiary = Color(0xFF4B57B5)
+val LightOnSurface = Color(0xFF17191E)
+val LightOnSurfaceVariant = Color(0xFF5C626E)
+val LightOutline = Color(0xFFD6D0C5)
+val LightError = Color(0xFFBA1A1A)

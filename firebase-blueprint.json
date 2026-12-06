@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "Wallpaper": {
+      "title": "Wallpaper",
+      "description": "High-resolution wallpaper metadata synced dynamically from cloud storage.",
+      "type": "object",
+      "properties": {
+        "uploaderId": {
+          "type": "string",
+          "description": "UID of the authenticated user who published this wallpaper entry."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the wallpaper."
+        },
+        "artist": {
+          "type": "string",
+          "description": "Creator or studio credit."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Abstract", "Nature", "Architecture", "Minimal", "Cosmos", "Amoled Dark"],
+          "description": "Browse category."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Cloud image URL for Coil remote loading and offline caching."
+        },
+        "drawableKey": {
+          "type": "string",
+          "description": "Optional bundled fallback drawable identifier."
+        },
+        "paletteHex": {
+          "type": "string",
+          "description": "Dominant accent hex color for UI framing."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Image pixel dimensions label."
+        },
+        "aspectRatio": {
+          "type": "number",
+          "description": "Width-to-height aspect ratio."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"],
+          "description": "Visibility scope of the wallpaper."
+        },
+        "trending": {
+          "type": "boolean",
+          "description": "Whether the wallpaper is featured in trending alerts."
+        },
+        "downloadsCount": {
+          "type": "integer",
+          "description": "Total apply/cache count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "uploaderId",
+        "title",
+        "artist",
+        "category",
+        "imageUrl",
+        "paletteHex",
+        "resolution",
+        "aspectRatio",
+        "visibility",
+        "trending",
+        "downloadsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "User-saved favorite wallpaper reference.",
+      "type": "object",
+      "properties": {
+        "wallpaperId": {
+          "type": "string",
+          "description": "Referenced wallpaper document identifier."
+        },
+        "title": {
+          "type": "string",
+          "description": "Wallpaper title."
+        },
+        "artist": {
+          "type": "string",
+          "description": "Wallpaper artist."
+        },
+        "category": {
+          "type": "string",
+          "description": "Wallpaper category."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Cloud image URL."
+        },
+        "drawableKey": {
+          "type": "string",
+          "description": "Optional bundled drawable key."
+        },
+        "paletteHex": {
+          "type": "string",
+          "description": "Accent palette hex."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Image resolution string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "wallpaperId",
+        "title",
+        "artist",
+        "category",
+        "imageUrl",
+        "paletteHex",
+        "resolution",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user wallpaper theme, widget rotation, and alert preferences.",
+      "type": "object",
+      "properties": {
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "DARK", "LIGHT"],
+          "description": "Selected app appearance mode."
+        },
+        "autoRotateEnabled": {
+          "type": "boolean",
+          "description": "Whether periodic background widget/wallpaper updates are enabled."
+        },
+        "autoRotateHours": {
+          "type": "integer",
+          "description": "Interval in hours for personalized background updates."
+        },
+        "trendingAlertsEnabled": {
+          "type": "boolean",
+          "description": "Whether notifications for trending new uploads are enabled."
+        },
+        "featuredWallpaperId": {
+          "type": "string",
+          "description": "Current featured wallpaper ID synced with home screen widgets."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "themeMode",
+        "autoRotateEnabled",
+        "autoRotateHours",
+        "trendingAlertsEnabled",
+        "featuredWallpaperId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/wallpapers/{wallpaperId}": {
+      "schema": {
+        "$ref": "#/entities/Wallpaper"
+      },
+      "description": "Dynamic cloud wallpaper catalog supporting public discovery and private user uploads."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": {
+        "$ref": "#/entities/Favorite"
+      },
+      "description": "User-owned favorite wallpapers collection."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "User-owned preferences document."
+    }
+  }
+}
